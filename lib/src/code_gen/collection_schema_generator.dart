@@ -4,6 +4,11 @@ import 'package:isar_generator/src/isar_type.dart';
 
 import 'package:isar_generator/src/object_info.dart';
 
+int webSafeId(int id) {
+  // فقط 31 بیت مثبت نگه می‌دارد تا JS بتواند آن را نگه دارد
+  return id & 0x7FFFFFFF;
+}
+
 String generateSchema(ObjectInfo object) {
   var code = 'const ${object.dartName.capitalize()}Schema = ';
   if (!object.isEmbedded) {
@@ -20,7 +25,7 @@ String generateSchema(ObjectInfo object) {
 
   code += '''
     name: r'${object.isarName}',
-    id: ${object.id},
+    id: ${webSafeId(object.id)},
     properties: {$properties},
 
     estimateSize: ${object.estimateSizeName},
@@ -88,7 +93,7 @@ String _generateIndexSchema(ObjectIndex index) {
 
   return '''
     IndexSchema(
-      id: ${index.id},
+      id: ${webSafeId(index.id)},
       name: r'${index.name}',
       unique: ${index.unique},
       replace: ${index.replace},
